@@ -1,0 +1,5 @@
+#!/bin/zsh
+# Обёртка: запускает anekdot.py в venv VoiceStudio (там parakeet_mlx, numpy, soundfile).
+VENV="$HOME/Library/Application Support/VoiceStudio/runtime/project/.venv/bin/python"
+DIR="${0:A:h}"
+HF_HUB_OFFLINE=1 exec "$VENV" -W ignore "$DIR/anekdot.py" "$@"
