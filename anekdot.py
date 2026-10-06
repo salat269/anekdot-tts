@@ -35,6 +35,21 @@ WATCH_BAD = {"штирлец", "штерлец", "штириц", "штерлиц
 MARK = "|"  # метка места паузы в тексте: «...скачками, | но качки отстали»
 
 
+HERE = os.path.dirname(os.path.realpath(__file__))
+
+
+def auto_stress(text: str) -> str:
+    """Ударения через RUAccent (stress.py в своём venv). Метку | не трогает."""
+    r = subprocess.run(
+        [os.path.join(HERE, ".venv/bin/python"), os.path.join(HERE, "stress.py")],
+        input=text, capture_output=True, text=True,
+    )
+    if r.returncode != 0 or not r.stdout.strip():
+        print("ударения: RUAccent не отработал, иду без них", file=sys.stderr)
+        return text
+    return r.stdout
+
+
 def clean_text(text: str) -> str:
     """Убирает знак ударения над е/ё: модель читает такую е как твёрдую «э»."""
     text = unicodedata.normalize("NFD", text)
@@ -143,10 +158,13 @@ def main() -> None:
     ap.add_argument("-s", "--seeds", default="7,42,21")
     ap.add_argument("--pause", type=float, default=0.8, help="пауза перед панчлайном, с (0 = не трогать)")
     ap.add_argument("--no-open", action="store_true")
+    ap.add_argument("--no-stress", action="store_true", help="не расставлять ударения автоматически")
     args = ap.parse_args()
 
     profile_id = PROFILES.get(args.profile.lower(), args.profile)
-    raw = clean_text(args.text)
+    raw = args.text if args.no_stress else auto_stress(args.text)
+    raw = clean_text(raw)
+    print("текст:", raw)
     mark_idx = len(words(raw.split(MARK)[0])) if MARK in raw else None
     text = re.sub(r"\s*\|\s*", " ", raw).strip()
     expected = words(text)
