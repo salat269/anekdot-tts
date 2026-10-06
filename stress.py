@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
-"""Автоматическая расстановка ударений для TTS (RUAccent, офлайн).
+"""Ударения для TTS через RUAccent, офлайн: текст из stdin, текст со знаком U+0301 в stdout.
 
-Читает текст из stdin, пишет текст со знаком ударения U+0301 в stdout.
-Работает в своём venv (.venv, Python 3.12): RUAccent не уживается с venv VoiceStudio.
-
-Приоритет: ручное ударение в тексте > словарь stress.txt > RUAccent.
-Ручное ударение: знак U+0301 (кирпичи́) или заглавная гласная внутри слова (кирпичИ).
-Правила для OmniVoice: над «е» знак не ставим (читается как «э»),
-в односложных словах и словах с «ё» знак не нужен.
+Работает в своём .venv (RUAccent не уживается с venv VoiceStudio).
+Приоритет и правила (ручное > stress.txt > RUAccent, над «е» знак не ставим) описаны в README.
 """
 import os
-import re
 import sys
 import unicodedata
 
-os.environ.setdefault("HF_HUB_OFFLINE", "1")  # модели лежат в models/, сеть не нужна
+# До импорта ruaccent/huggingface_hub: модели лежат в models/, в сеть не ходим.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ACCENT = "́"
-VOWELS = "аеёиоуыэюяАЕЁИОУЫЭЮЯ"
-WORD = re.compile(r"[А-Яа-яЁё́+-]+")
+from ruaccent import RUAccent  # noqa: E402
+
+from constants import ACCENT, RU_WORD as WORD, VOWELS  # noqa: E402
+
+# Папка скрипта. realpath, как в anekdot.py, чтобы симлинки не сбивали путь.
+HERE = os.path.dirname(os.path.realpath(__file__))
 
 
 def caps_to_accent(word: str) -> str:
@@ -75,7 +72,6 @@ def main() -> None:
     plain = WORD.sub(lambda m: unicodedata.normalize("NFD", m.group()).replace(ACCENT, ""), text)
     plain = unicodedata.normalize("NFC", plain)
 
-    from ruaccent import RUAccent
     acc = RUAccent()
     acc.load(omograph_model_size="turbo2", use_dictionary=True, workdir=os.path.join(HERE, "models"))
     marked = acc.process_all(plain)
