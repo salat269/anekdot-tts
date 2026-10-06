@@ -1,0 +1,4 @@
+# Окружение .venv для stress.py (Python 3.12). Точные версии: requirements.lock
+ruaccent==1.5.8.3
+# на transformers 5.x RUAccent падает: missing token_type_ids
+transformers>=4.40,<5
