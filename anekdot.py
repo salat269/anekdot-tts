@@ -173,9 +173,13 @@ def pause_point(asr_result, expected: list[str], mark_idx: int | None) -> tuple[
         if a <= mark_idx < a + n:  # слово после метки распознано
             j = b + (mark_idx - a)
             return heard[j][1], " ".join(w for w, _ in heard[j:j + 4])
-    for a, b, n in blocks:
-        if a > mark_idx and n:  # не распознано: берём ближайшее совпавшее после него
-            return heard[b][1], " ".join(w for w, _ in heard[b:b + 4])
+    # Слово после метки распознано криво («Штирлец»): берём первое услышанное слово
+    # сразу за последним совпавшим до метки. Раньше брали следующее совпавшее
+    # после метки, и пауза съезжала на слово дальше («…| Штирлиц покраснел» -> перед «покраснел»).
+    before = [(a, b, n) for a, b, n in blocks if n and a + n <= mark_idx]
+    j = before[-1][1] + before[-1][2] if before else 0
+    if j < len(heard):
+        return heard[j][1], " ".join(w for w, _ in heard[j:j + 4])
     return last.start, last.text.strip()
 
 
