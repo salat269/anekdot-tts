@@ -1,3 +1,22 @@
-.venv/
+# Python
 __pycache__/
-models/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Окружения
+.venv
+venv/
+.env
+.envrc
+
+# Модели RUAccent (качаются при первом запуске, ~0.7 ГБ)
+models
+
+# Редакторы и macOS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
