@@ -79,9 +79,21 @@ seed  21: score 0.930  искажений 1  | Штирлец стрелял в�
 git clone git@github.com:salat269/anekdot-tts.git ~/app/anekdot-tts
 cd ~/app/anekdot-tts
 uv venv -p 3.12 .venv
-uv pip install -p .venv ruaccent "transformers>=4.40,<5"
+uv pip install -p .venv -r requirements.lock    # точные версии, проверенные в работе
+# или свежие совместимые: uv pip install -p .venv -r requirements.txt
 ln -sf ~/app/anekdot-tts/anekdot ~/.local/bin/anekdot
 ```
+
+### Зависимости
+
+`.venv` (RUAccent), Python 3.12:
+
+* `requirements.txt` описывает прямые зависимости: `ruaccent==1.5.8.3`, `transformers>=4.40,<5`;
+* `requirements.lock` фиксирует все пакеты с точными версиями (снимок рабочего окружения, среди них `transformers==4.57.6`, `onnxruntime==1.23.2`, `tokenizers==0.22.2`).
+
+Окружение VoiceStudio ставится вместе с приложением, сами туда ничего не ставим. Скрипту из него нужны `parakeet-mlx`, `numpy`, `soundfile`. Проверено на VoiceStudio 0.5.6: `parakeet-mlx 0.5.2`, `mlx 0.32.1`, `numpy 2.2.6`, `soundfile 0.14.0`.
+
+Системные: самому скрипту `ffmpeg` не нужен, монтаж сделан на numpy. Для подготовки референсов нужны `ffmpeg` (фильтры, нарезка) и `demucs` (он уже есть в окружении VoiceStudio).
 
 `transformers` 5.x не подходит: RUAccent на нём падает с `Required inputs (['token_type_ids']) are missing`.
 
@@ -113,3 +125,5 @@ curl http://127.0.0.1:3900/profiles \
 | `anekdot.py` | генерация, выбор дубля, паузы |
 | `stress.py` | ударения через RUAccent, работает в `.venv` |
 | `stress.txt` | свой словарь ударений |
+| `requirements.txt` | прямые зависимости `.venv` |
+| `requirements.lock` | точные версии всех пакетов `.venv` |
